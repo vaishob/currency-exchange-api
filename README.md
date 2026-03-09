@@ -1,6 +1,6 @@
 # Currency Exchange API
 
-A Java Spring Boot starter project for a currency exchange API with a clean layered structure. The project is designed to be easy to extend into a production-ready service that fetches live rates from an external provider, caches responses, and exposes a simple REST endpoint.
+A Java Spring Boot starter project for a currency exchange API with a clean layered structure. The project is set up to be easy to iterate on as a pet project while still leaving room to grow into a production-ready service.
 
 ## Features
 
@@ -12,6 +12,7 @@ A Java Spring Boot starter project for a currency exchange API with a clean laye
 - Centralized exception handling
 - Basic unit test for service behavior
 - GitHub Actions CI workflow
+- Lightweight project hygiene for future iterations
 
 ## Project Structure
 
@@ -43,21 +44,24 @@ src
 |  |  \- CurrencyExchangeApiApplication.java
 |  \- resources
 |     \- application.yml
-\- test
-   \- java/com/example/currencyexchange/service
-      \- DefaultCurrencyExchangeServiceTest.java
+|- test
+|  \- java/com/example/currencyexchange/service
+|     \- DefaultCurrencyExchangeServiceTest.java
+\- docs
+   |- ROADMAP.md
+   \- CHANGELOG.md
 ```
 
 ## Architecture Overview
 
-### 1. Controller layer
+### Controller layer
 `CurrencyExchangeController` exposes the REST API:
 
 - `GET /api/v1/exchange-rates?base=USD&target=EUR`
 
-It validates request parameters and delegates work to the service layer.
+It validates request parameters and delegates to the service layer.
 
-### 2. Service layer
+### Service layer
 `DefaultCurrencyExchangeService` is responsible for:
 
 - normalizing incoming currency codes
@@ -65,7 +69,7 @@ It validates request parameters and delegates work to the service layer.
 - fetching from the external API when the cache misses
 - returning a consistent DTO response
 
-### 3. Caching layer
+### Caching layer
 The cache layer is abstracted behind `ExchangeRateCache` so it can later be swapped for Redis or another distributed cache without changing service logic.
 
 Current implementation:
@@ -75,7 +79,7 @@ Current implementation:
 - 10-minute TTL
 - max size of 1000 entries
 
-### 4. External API client
+### External API client
 `ExchangeRateApiClient` calls a third-party exchange-rate provider via Spring `RestClient`.
 
 Current behavior:
@@ -133,17 +137,32 @@ exchange:
 mvn spring-boot:run
 ```
 
-The API will start on:
-
-```text
-http://localhost:8080
-```
+The API will start on `http://localhost:8080`.
 
 ### Run tests
 
 ```bash
 mvn test
 ```
+
+## Iteration Workflow
+
+This repository is now set up like a long-running pet project rather than a one-off scaffold.
+
+Useful project files:
+
+- `docs/ROADMAP.md` for next milestones
+- `docs/CHANGELOG.md` for notable project evolution
+- `.github/ISSUE_TEMPLATE/feature_request.md` for new ideas
+- `.github/ISSUE_TEMPLATE/bug_report.md` for regressions and breakages
+- `.github/pull_request_template.md` for cleaner PRs, even if you are mostly working solo
+
+Suggested habit:
+
+1. Capture ideas in the roadmap or an issue.
+2. Ship small focused changes on top of `main` or short-lived branches.
+3. Update the changelog when a change materially improves the app.
+4. Let GitHub Actions catch accidental regressions.
 
 ## GitHub Actions
 
@@ -153,39 +172,26 @@ The repository includes a CI workflow at `.github/workflows/ci.yml` that:
 - sets up Java 17
 - runs `mvn test`
 
-## Extending This Project
+## Next Ideas
 
-Good next steps for production hardening:
+Some solid next steps for this pet project:
 
 - replace the placeholder provider URL with the exact provider you want to use
 - add integration tests for the external API client
 - add request logging and metrics
 - add retry and timeout policies for outbound calls
-- move the cache to Redis for multi-instance deployments
+- add Redis as an optional cache backend
 - add OpenAPI or Swagger documentation
 - support currency conversion amounts in addition to raw rates
-
-## Create a GitHub Repository
-
-If you want to publish this project to GitHub from your machine, use:
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: currency exchange API"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
-```
-
-If the repository already exists locally, skip `git init` and just add the remote if needed.
+- track historical exchange rates
+- add a simple frontend or dashboard
 
 ## Notes
 
 - The external provider endpoint in this starter is configurable.
 - Some providers use different authentication headers or response shapes, so you may need to adapt `ExchangeRateApiClient` and `ExternalExchangeRateResponse`.
-- This environment did not have Maven installed for local verification, so CI is included to validate builds once pushed to GitHub.
+- Maven was not available in this environment, so I could not run local verification here. The CI workflow is in place to validate pushes on GitHub.
 
 ## License
 
-This project is provided as a starter template. Add a license that matches your intended usage before sharing publicly.
+This project is provided as a starter template. Add a license that matches your intended usage before wider sharing.
